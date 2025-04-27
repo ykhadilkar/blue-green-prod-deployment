@@ -121,6 +121,16 @@ pipeline {
                 }
             }
         }
+
+           stage('Restart Deployment') {
+            steps {
+                script {
+                    withKubeConfig(caCertificate: '', clusterName: 'blue-green-cluster', contextName: '', credentialsId: 'k8s-token', namespace: 'jenkins', restrictKubeConfigAccess: false, serverUrl: 'https://A84F9034CF2E0E1BB4BEF6D0A4B85298.gr7.us-east-1.eks.amazonaws.com') {
+                       sh "kubectl rollout restart deployment.apps/bankapp-${params.DEPLOY_ENV} -n ${KUBE_NAMESPACE}"
+                   }
+                }
+            }
+        }
         
         stage('Switch Traffic Between (Blue / Green) Environment') {
             when {
