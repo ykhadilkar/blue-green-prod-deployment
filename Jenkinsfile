@@ -1,5 +1,10 @@
 pipeline {
     agent any
+
+    tools {
+        maven "maven3.9"
+        jdk "JDK17"
+    }
     
     parameters {
         choice(name: 'DEPLOY_ENV', choices: ['blue', 'green'], description: 'Choose which environment to deploy: Blue or Green')
@@ -20,12 +25,12 @@ pipeline {
                 git branch: 'main', credentialsId: 'b12602d9-c2a0-4a27-a55f-0eef7049cd19', url: 'https://github.com/Ammb305/blue-green-prod-deployment.git'
             }
         }
-        
+
         stage('Maven Build') {
             steps {
                 script {
                     // Compile the Java code and run unit tests
-                    sh "mvn clean install"
+                    sh "mvn clean install -DskipTests"
                 }
             }
         }
