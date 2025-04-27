@@ -21,10 +21,26 @@ pipeline {
             }
         }
         
+        stage('Maven Build') {
+            steps {
+                script {
+                    // Compile the Java code and run unit tests
+                    sh "mvn clean install"
+                }
+            }
+        }
+        
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('sonar') {
-                    sh "$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=nodejsmysql -Dsonar.projectName=nodejsmysql"
+                    sh """
+                    $SCANNER_HOME/bin/sonar-scanner \
+                      -Dsonar.projectKey=nodejsmysql \
+                      -Dsonar.projectName=nodejsmysql \
+                      -Dsonar.sources=src/main/java \
+                      -Dsonar.tests=src/test/java \
+                      -Dsonar.java.binaries=target/classes  # Path to compiled .class files
+                    """
                 }
             }
         }
